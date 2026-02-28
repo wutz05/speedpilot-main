@@ -245,8 +245,8 @@ function CarListItem({ item, isSelected, onPress, onImageResolved }: CarListItem
   );
 }
 
-// Self-contained SVG fake-map animation — Autobahn view zoomed out.
-// Dense city fabric via SVG pattern, highway diagonal bottom-left → top-right.
+// Self-contained SVG fake-map animation — Autobahn S-curve, zoomed out.
+// Dense city fabric via SVG pattern, S-curve highway bottom-left → top-right.
 // Smooth RGB color gradient across all 5 speed zones. Cubic easing, plays once.
 const ONBOARDING_MAP_HTML = `<!DOCTYPE html>
 <html>
@@ -290,36 +290,36 @@ svg { width:100vw; height:100vh; display:block; }
 <line x1="115" y1="0" x2="115" y2="420" stroke="#0D0D0D" stroke-width="7"/>
 <line x1="305" y1="0" x2="305" y2="420" stroke="#0D0D0D" stroke-width="6"/>
 
-<!-- Parallel secondary road (left of highway, ~55px offset) -->
-<!-- Route dir (0.699,-0.715), perp (0.715,0.699). -55px: start≈(0,340) end≈(333,0) -->
-<line x1="0" y1="340" x2="333" y2="0" stroke="#131313" stroke-width="6" stroke-linecap="round"/>
+<!-- Parallel secondary road (S-curve offset ~40px left perp) -->
+<path d="M 1 360 C 251 332 71 32 346 7" stroke="#131313" stroke-width="6" fill="none" stroke-linecap="round"/>
 
-<!-- Cross-connector roads (perpendicular to highway direction) -->
-<!-- At ~1/4 along highway (≈116,300): extend ±35px in perp dir (0.715,0.699) -->
-<line x1="91"  y1="275" x2="141" y2="324" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
-<!-- At ~1/2 along highway (≈202,212) -->
-<line x1="177" y1="187" x2="227" y2="236" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
-<!-- At ~3/4 along highway (≈288,123) -->
-<line x1="263" y1="98"  x2="313" y2="148" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
+<!-- Cross-connector roads (perpendicular to S-curve at key points) -->
+<!-- At t≈0.25, pt≈(151,325), perp≈(0.821,0.571), ±35px -->
+<line x1="122" y1="305" x2="180" y2="345" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
+<!-- At t≈0.50, pt≈(193,210), perp≈(0.970,0.245), ±35px -->
+<line x1="159" y1="201" x2="227" y2="219" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
+<!-- At t≈0.75, pt≈(240,97), perp≈(0.780,0.625), ±35px -->
+<line x1="213" y1="75"  x2="267" y2="119" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
 
-<!-- ═══ AUTOBAHN ═══ -->
-<!-- Road surface: 30px wide diagonal — (30,388)→(375,35) -->
-<line x1="30" y1="388" x2="375" y2="35" stroke="#1B1B1B" stroke-width="30" stroke-linecap="round"/>
-<!-- Left shoulder (≈−15px perp) -->
-<line x1="19" y1="378" x2="364" y2="25" stroke="#272727" stroke-width="1.5"/>
-<!-- Right shoulder (≈+15px perp) -->
-<line x1="41" y1="398" x2="386" y2="45" stroke="#272727" stroke-width="1.5"/>
-<!-- Left lane dash (≈−5px perp) -->
-<line x1="26" y1="384" x2="371" y2="31" stroke="#212121" stroke-width="0.9" stroke-dasharray="13,9"/>
-<!-- Right lane dash (≈+5px perp) -->
-<line x1="34" y1="392" x2="379" y2="39" stroke="#212121" stroke-width="0.9" stroke-dasharray="13,9"/>
+<!-- ═══ AUTOBAHN S-CURVE ═══ -->
+<!-- Cubic Bezier: P0=(30,388) P1=(280,360) P2=(100,60) P3=(375,35) -->
+<!-- Road surface: 30px wide -->
+<path d="M 30 388 C 280 360 100 60 375 35" stroke="#1B1B1B" stroke-width="30" fill="none" stroke-linecap="round"/>
+<!-- Left shoulder (offset −9,−8 in perp direction) -->
+<path d="M 21 380 C 271 352 91 52 366 27" stroke="#272727" stroke-width="1.5" fill="none"/>
+<!-- Right shoulder (offset +9,+8 in perp direction) -->
+<path d="M 39 396 C 289 368 109 68 384 43" stroke="#272727" stroke-width="1.5" fill="none"/>
+<!-- Left lane dash (offset −4,−4) -->
+<path d="M 26 384 C 276 356 96 56 371 31" stroke="#212121" stroke-width="0.9" stroke-dasharray="13,9" fill="none"/>
+<!-- Right lane dash (offset +4,+4) -->
+<path d="M 34 392 C 284 364 104 64 379 39" stroke="#212121" stroke-width="0.9" stroke-dasharray="13,9" fill="none"/>
 <!-- Median strip -->
-<line x1="30" y1="388" x2="375" y2="35" stroke="#0F0F0F" stroke-width="3"/>
+<path d="M 30 388 C 280 360 100 60 375 35" stroke="#0F0F0F" stroke-width="3" fill="none"/>
 
-<!-- Exit ramp at ~1/3 point (≈145,270), curves right toward city -->
-<path d="M 152 277 C 172 303 193 330 210 362" stroke="#151515" stroke-width="7" fill="none" stroke-linecap="round"/>
-<!-- On-ramp merging in at ~2/3 point (≈260,153), comes from upper-left -->
-<path d="M 192 96 C 214 113 234 131 252 148" stroke="#151515" stroke-width="7" fill="none" stroke-linecap="round"/>
+<!-- Exit ramp at t≈0.35, from (172,282), curves right toward city -->
+<path d="M 172 282 C 195 308 210 335 225 362" stroke="#151515" stroke-width="7" fill="none" stroke-linecap="round"/>
+<!-- On-ramp merging in at t≈0.65, point (216,139), comes from upper-left -->
+<path d="M 170 85 C 190 110 205 124 216 139" stroke="#151515" stroke-width="7" fill="none" stroke-linecap="round"/>
 
 <!-- Route glow layer (behind, blurred as group) -->
 <g id="rg" filter="url(#fg)"></g>
@@ -334,22 +334,21 @@ svg { width:100vw; height:100vh; display:block; }
 </svg>
 
 <script>
-// Highway diagonal: bottom-left → top-right
+// S-curve Bezier highway: P0=(30,388) P1=(280,360) P2=(100,60) P3=(375,35)
+// First half bows right/east, second half bows left/west — realistic highway S-bend
 // Speed rises through all 5 color zones: green→yellow→orange→red→purple
-var WP=[{x:30,y:388},{x:375,y:35}];
-var SP=[48,244]; // km/h: slow city entrance → full Autobahn speed
+var B=[{x:30,y:388},{x:280,y:360},{x:100,y:60},{x:375,y:35}];
+var SP=[48,244]; // km/h at arc start → arc end
 
-// Smooth RGB interpolation between speed-color keyframes
 function lerp(a,b,t){return a+(b-a)*t;}
-function sm(t){return t*t*(3-2*t);} // smoothstep easing for color blend
+function sm(t){return t*t*(3-2*t);}
 function speedColor(s){
-  // [speed_kmh, r, g, b]
   var k=[
-    [0,   65,188,139],  // #41BC8B  green
-    [80,  245,197,66],  // #F5C542  yellow
-    [130, 255,140,0],   // #FF8C00  orange
-    [175, 255,77, 77],  // #FF4D4D  red
-    [220, 168,85, 247], // #A855F7  purple
+    [0,   65,188,139],
+    [80,  245,197,66],
+    [130, 255,140,0],
+    [175, 255,77, 77],
+    [220, 168,85, 247],
   ];
   if(s<=0)   return '#41BC8B';
   if(s>=220) return '#A855F7';
@@ -364,29 +363,41 @@ function speedColor(s){
   return '#A855F7';
 }
 
-var segs=[],tot=0;
-for(var i=0;i<WP.length-1;i++){
-  var dx=WP[i+1].x-WP[i].x,dy=WP[i+1].y-WP[i].y,L=Math.sqrt(dx*dx+dy*dy);
-  segs.push({a:WP[i],b:WP[i+1],L:L,sa:SP[i],sb:SP[i+1]});
-  tot+=L;
+// Evaluate cubic Bezier at parameter t
+function bez(t){
+  var mt=1-t,mt2=mt*mt,mt3=mt2*mt,t2=t*t,t3=t2*t;
+  return{
+    x:mt3*B[0].x+3*mt2*t*B[1].x+3*mt*t2*B[2].x+t3*B[3].x,
+    y:mt3*B[0].y+3*mt2*t*B[1].y+3*mt*t2*B[2].y+t3*B[3].y
+  };
 }
 
+// Build arc-length lookup table (300 segments → smooth parameterization)
+var TSEGS=300,arcT=[{t:0,len:0}],cumLen=0,prev=bez(0);
+for(var i=1;i<=TSEGS;i++){
+  var tc=i/TSEGS,pt=bez(tc);
+  var dx=pt.x-prev.x,dy=pt.y-prev.y;
+  cumLen+=Math.sqrt(dx*dx+dy*dy);
+  arcT.push({t:tc,len:cumLen});
+  prev=pt;
+}
+var tot=cumLen;
+
+// Sample by arc-length d → returns {x, y, s}
 function samp(d){
   d=Math.max(0,Math.min(d,tot));
-  var ac=0;
-  for(var i=0;i<segs.length;i++){
-    if(d<=ac+segs[i].L){
-      var t=(d-ac)/segs[i].L;
-      return{x:segs[i].a.x+t*(segs[i].b.x-segs[i].a.x),
-             y:segs[i].a.y+t*(segs[i].b.y-segs[i].a.y),
-             s:segs[i].sa+t*(segs[i].sb-segs[i].sa)};
-    }
-    ac+=segs[i].L;
+  var lo=0,hi=TSEGS;
+  while(lo<hi-1){
+    var mid=(lo+hi)>>1;
+    if(arcT[mid].len<=d) lo=mid; else hi=mid;
   }
-  return{x:WP[WP.length-1].x,y:WP[WP.length-1].y,s:SP[SP.length-1]};
+  var l0=arcT[lo].len,l1=arcT[hi].len;
+  var tf=l1>l0?arcT[lo].t+(arcT[hi].t-arcT[lo].t)*(d-l0)/(l1-l0):arcT[lo].t;
+  var p=bez(tf);
+  return{x:p.x,y:p.y,s:SP[0]+(SP[1]-SP[0])*d/tot};
 }
 
-// 120 steps → smooth gradient across ~4px segments
+// 120 steps → smooth gradient
 var N=120,step=tot/N,pts=[];
 for(var i=0;i<=N;i++) pts.push(samp(i*step));
 
@@ -418,7 +429,7 @@ for(var i=0;i<N;i++){
 
 var cd=document.getElementById('cd'),cg=document.getElementById('cg');
 
-// Cubic ease-in-out: animation starts slow, peaks in middle, ends slow
+// Cubic ease-in-out: slow start → fast middle → slow end
 function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;}
 
 var t0=null,DUR=6000; // 6 s, plays once

@@ -6,19 +6,17 @@ import {
   ScrollView,
   TouchableOpacity,
   Alert,
+  Linking,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import {
-  Settings,
   Award,
   Zap,
   Route,
   Target,
   Calendar,
   ChevronRight,
-  Share2,
-  Bell,
   HelpCircle,
   LogOut,
 } from 'lucide-react-native';
@@ -66,10 +64,7 @@ export default function ProfileScreen() {
   ];
 
   const menuItems = [
-    { icon: <Bell size={20} color={Colors.textSecondary} />, label: 'Notifications', action: () => {} },
-    { icon: <Share2 size={20} color={Colors.textSecondary} />, label: 'Share Profile', action: () => {} },
-    { icon: <Settings size={20} color={Colors.textSecondary} />, label: 'Settings', action: () => {} },
-    { icon: <HelpCircle size={20} color={Colors.textSecondary} />, label: 'Help & Support', action: () => {} },
+    { icon: <HelpCircle size={20} color={Colors.textSecondary} />, label: 'Help & Support', action: () => Linking.openURL('mailto:hannesaushannover@gmail.com') },
     { icon: <LogOut size={20} color={Colors.danger} />, label: 'Sign Out', action: handleSignOut, danger: true },
   ];
 
