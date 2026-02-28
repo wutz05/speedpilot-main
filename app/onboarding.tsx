@@ -245,161 +245,167 @@ function CarListItem({ item, isSelected, onPress, onImageResolved }: CarListItem
   );
 }
 
-const MAPBOX_TOKEN = process.env.EXPO_PUBLIC_MAPBOX_TOKEN || '';
-
-// Self-contained Mapbox animation for the onboarding intro screen.
-// Renders a real Munich driving route (Maximilianstraße → Prinzregentenstraße)
-// with speed-coloured segments and a looping car animation — all inside a WebView.
+// Self-contained SVG fake-map animation for the onboarding intro screen.
+// No real location — looks like a city grid with a route that follows the streets exactly.
+// Cubic ease-in-out, plays once only.
 const ONBOARDING_MAP_HTML = `<!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<link href="https://api.mapbox.com/mapbox-gl-js/v3.3.0/mapbox-gl.css" rel="stylesheet">
-<script src="https://api.mapbox.com/mapbox-gl-js/v3.3.0/mapbox-gl.js"></script>
 <style>
-  * { margin: 0; padding: 0; }
-  body { overflow: hidden; background: #111; }
-  #map { width: 100vw; height: 100vh; }
-  .mapboxgl-ctrl-logo, .mapboxgl-ctrl-attrib { display: none !important; }
-  .car-dot {
-    width: 14px; height: 14px; border-radius: 50%;
-    background: white;
-    box-shadow: 0 0 8px rgba(255,255,255,0.9), 0 0 20px rgba(255,255,255,0.4);
-  }
+* { margin:0; padding:0; }
+body { background:#0D0D0D; overflow:hidden; }
+svg { width:100vw; height:100vh; display:block; }
 </style>
 </head>
 <body>
-<div id="map"></div>
+<svg viewBox="0 0 400 420" preserveAspectRatio="xMidYMid slice">
+<defs>
+  <filter id="fg" x="-80%" y="-80%" width="260%" height="260%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+
+<!-- Background -->
+<rect width="400" height="420" fill="#0D0D0D"/>
+
+<!-- City blocks (roads are the gaps between blocks, main roads drawn on top) -->
+<rect x="0"   y="0"   width="92"  height="74"  fill="#161616"/>
+<rect x="102" y="0"   width="82"  height="74"  fill="#161616"/>
+<rect x="194" y="0"   width="31"  height="74"  fill="#161616"/>
+<rect x="247" y="0"   width="78"  height="74"  fill="#161616"/>
+<rect x="335" y="0"   width="65"  height="74"  fill="#161616"/>
+
+<rect x="0"   y="84"  width="92"  height="97"  fill="#161616"/>
+<rect x="102" y="84"  width="82"  height="97"  fill="#161616"/>
+<rect x="194" y="84"  width="31"  height="97"  fill="#161616"/>
+<rect x="247" y="84"  width="78"  height="97"  fill="#161616"/>
+<rect x="335" y="84"  width="65"  height="97"  fill="#161616"/>
+
+<rect x="0"   y="215" width="92"  height="93"  fill="#161616"/>
+<rect x="102" y="215" width="82"  height="93"  fill="#161616"/>
+<rect x="194" y="215" width="31"  height="93"  fill="#161616"/>
+<rect x="247" y="215" width="78"  height="93"  fill="#161616"/>
+<rect x="335" y="215" width="65"  height="93"  fill="#161616"/>
+
+<rect x="0"   y="318" width="92"  height="102" fill="#161616"/>
+<rect x="102" y="318" width="82"  height="102" fill="#161616"/>
+<rect x="194" y="318" width="31"  height="102" fill="#161616"/>
+<rect x="247" y="318" width="78"  height="102" fill="#161616"/>
+<rect x="335" y="318" width="65"  height="102" fill="#161616"/>
+
+<!-- Minor street grid lines -->
+<line x1="0" y1="79"  x2="400" y2="79"  stroke="#181818" stroke-width="1.5"/>
+<line x1="0" y1="313" x2="400" y2="313" stroke="#181818" stroke-width="1.5"/>
+<line x1="97"  y1="0" x2="97"  y2="420" stroke="#181818" stroke-width="1.5"/>
+<line x1="189" y1="0" x2="189" y2="420" stroke="#181818" stroke-width="1.5"/>
+<line x1="330" y1="0" x2="330" y2="420" stroke="#181818" stroke-width="1.5"/>
+
+<!-- Main boulevard (center y=200, height=28) -->
+<rect x="0" y="186" width="400" height="28" fill="#1C1C1C"/>
+<!-- Main vertical road (center x=238, width=24) -->
+<rect x="226" y="0" width="24" height="420" fill="#1C1C1C"/>
+
+<!-- Dashed center lines on main roads -->
+<line x1="0" y1="200" x2="400" y2="200" stroke="#252525" stroke-width="1" stroke-dasharray="12,8"/>
+<line x1="238" y1="0" x2="238" y2="420" stroke="#252525" stroke-width="1" stroke-dasharray="12,8"/>
+
+<!-- Route: glow layer (behind) and solid layer (front) -->
+<g id="rg" filter="url(#fg)"/>
+<g id="rs"/>
+
+<!-- Start marker -->
+<circle cx="22" cy="200" r="5" fill="#41BC8B" stroke="white" stroke-width="1.5"/>
+<!-- Car glow + dot -->
+<circle id="cg" cx="22" cy="200" r="12" fill="white" opacity="0.12" filter="url(#fg)"/>
+<circle id="cd" cx="22" cy="200" r="6.5" fill="white"/>
+</svg>
+
 <script>
-mapboxgl.accessToken = '${MAPBOX_TOKEN}';
+// Route exactly on streets:
+//   → along main boulevard (y=200) from left to intersection
+//   ↓ turn south on vertical road (x=238) to bottom
+var WP=[{x:22,y:200},{x:238,y:200},{x:238,y:415}];
+var SP=[35,158,42]; // km/h: slow start, peak at intersection, slow end
 
-// Munich: Maximilianstraße → Isar → Prinzregentenstraße → Bogenhausen
-var ROUTE = [
-  [11.5742, 48.1380],
-  [11.5780, 48.1378],
-  [11.5820, 48.1380],
-  [11.5860, 48.1382],
-  [11.5900, 48.1385],
-  [11.5935, 48.1387],
-  [11.5965, 48.1383],
-  [11.6000, 48.1376],
-  [11.6038, 48.1376],
-  [11.6078, 48.1383],
-  [11.6118, 48.1390],
-  [11.6158, 48.1390],
-  [11.6195, 48.1398],
-];
+function col(s){return s<=60?'#41BC8B':s<=100?'#F5C542':s<=160?'#FF8C00':'#FF4D4D';}
 
-// Simulated speed (km/h) at each point — accelerating out of city centre
-var SPEEDS = [25, 40, 55, 70, 85, 100, 120, 140, 160, 178, 195, 210];
-
-function getColor(speed) {
-  if (speed <= 60)  return '#41BC8B';
-  if (speed <= 100) return '#F5C542';
-  if (speed <= 160) return '#FF8C00';
-  return '#FF4D4D';
+var segs=[],tot=0;
+for(var i=0;i<WP.length-1;i++){
+  var dx=WP[i+1].x-WP[i].x,dy=WP[i+1].y-WP[i].y,L=Math.sqrt(dx*dx+dy*dy);
+  segs.push({a:WP[i],b:WP[i+1],L:L,sa:SP[i],sb:SP[i+1]});
+  tot+=L;
 }
 
-var N        = ROUTE.length;
-var DURATION = 4500;  // ms per cycle
-var PAUSE    = 1000;  // ms pause at end before loop
-
-var map = new mapboxgl.Map({
-  container: 'map',
-  style: 'mapbox://styles/mapbox/dark-v11',
-  center: [11.5970, 48.1383],
-  zoom: 13.5,
-  pitch: 0,
-  bearing: 0,
-  interactive: false,
-  attributionControl: false,
-});
-
-var carEl = document.createElement('div');
-carEl.className = 'car-dot';
-var carMarker = null;
-var animStart = null;
-
-map.on('load', function() {
-  // Add glow + solid layer for each route segment
-  for (var i = 0; i < N - 1; i++) {
-    var color = getColor(SPEEDS[i]);
-    var geojson = {
-      type: 'Feature', properties: {},
-      geometry: { type: 'LineString', coordinates: [ROUTE[i], ROUTE[i + 1]] }
-    };
-    map.addSource('sg' + i, { type: 'geojson', data: geojson });
-    map.addLayer({
-      id: 'gl' + i, type: 'line', source: 'sg' + i,
-      paint: { 'line-color': color, 'line-width': 10, 'line-opacity': 0, 'line-blur': 4 }
-    });
-    map.addLayer({
-      id: 'sl' + i, type: 'line', source: 'sg' + i,
-      paint: { 'line-color': color, 'line-width': 3.5, 'line-opacity': 0 }
-    });
-  }
-
-  // Start marker
-  var startEl = document.createElement('div');
-  startEl.style.cssText = 'width:10px;height:10px;border-radius:50%;background:#41BC8B;border:2px solid white;box-shadow:0 0 6px #41BC8B80;';
-  new mapboxgl.Marker({ element: startEl, anchor: 'center' }).setLngLat(ROUTE[0]).addTo(map);
-
-  // Car marker
-  carMarker = new mapboxgl.Marker({ element: carEl, anchor: 'center' })
-    .setLngLat(ROUTE[0]).addTo(map);
-
-  animStart = performance.now();
-  requestAnimationFrame(tick);
-});
-
-function easeInOut(t) { return t < 0.5 ? 2*t*t : -1+(4-2*t)*t; }
-function lerp(a, b, t) { return a + (b - a) * t; }
-
-function interpolateRoute(progress) {
-  var seg  = Math.min(Math.floor(progress), N - 2);
-  var segT = progress - seg;
-  return [
-    lerp(ROUTE[seg][0], ROUTE[seg + 1][0], segT),
-    lerp(ROUTE[seg][1], ROUTE[seg + 1][1], segT),
-  ];
-}
-
-function tick(now) {
-  var rawT    = Math.min((now - animStart) / DURATION, 1);
-  var t       = easeInOut(rawT);
-  var reached = t * (N - 1);
-
-  for (var i = 0; i < N - 1; i++) {
-    var op = Math.max(0, Math.min(1, reached - i));
-    if (map.getLayer('sl' + i)) {
-      map.setPaintProperty('sl' + i, 'line-opacity', op * 0.9);
-      map.setPaintProperty('gl' + i, 'line-opacity', op * 0.2);
+function samp(d){
+  d=Math.max(0,Math.min(d,tot));
+  var ac=0;
+  for(var i=0;i<segs.length;i++){
+    if(d<=ac+segs[i].L){
+      var t=(d-ac)/segs[i].L;
+      return{x:segs[i].a.x+t*(segs[i].b.x-segs[i].a.x),
+             y:segs[i].a.y+t*(segs[i].b.y-segs[i].a.y),
+             s:segs[i].sa+t*(segs[i].sb-segs[i].sa)};
     }
+    ac+=segs[i].L;
   }
-
-  var pos = interpolateRoute(reached);
-  if (carMarker) carMarker.setLngLat(pos);
-
-  if (rawT < 1) {
-    requestAnimationFrame(tick);
-  } else {
-    // Pause, reset, loop
-    setTimeout(function() {
-      for (var i = 0; i < N - 1; i++) {
-        if (map.getLayer('sl' + i)) {
-          map.setPaintProperty('sl' + i, 'line-opacity', 0);
-          map.setPaintProperty('gl' + i, 'line-opacity', 0);
-        }
-      }
-      if (carMarker) carMarker.setLngLat(ROUTE[0]);
-      setTimeout(function() {
-        animStart = performance.now();
-        requestAnimationFrame(tick);
-      }, 400);
-    }, PAUSE);
-  }
+  return{x:WP[WP.length-1].x,y:WP[WP.length-1].y,s:SP[SP.length-1]};
 }
+
+// Pre-compute 80 steps along the route
+var N=80,step=tot/N,pts=[];
+for(var i=0;i<=N;i++) pts.push(samp(i*step));
+
+var NS='http://www.w3.org/2000/svg';
+var rg=document.getElementById('rg'),rs=document.getElementById('rs');
+var gls=[],sls=[];
+
+for(var i=0;i<N;i++){
+  var g=document.createElementNS(NS,'line');
+  g.setAttribute('x1',pts[i].x);  g.setAttribute('y1',pts[i].y);
+  g.setAttribute('x2',pts[i+1].x);g.setAttribute('y2',pts[i+1].y);
+  g.setAttribute('stroke',col(pts[i].s));
+  g.setAttribute('stroke-width','10');
+  g.setAttribute('stroke-linecap','round');
+  g.setAttribute('opacity','0');
+  rg.appendChild(g);gls.push(g);
+
+  var s=document.createElementNS(NS,'line');
+  s.setAttribute('x1',pts[i].x);  s.setAttribute('y1',pts[i].y);
+  s.setAttribute('x2',pts[i+1].x);s.setAttribute('y2',pts[i+1].y);
+  s.setAttribute('stroke',col(pts[i].s));
+  s.setAttribute('stroke-width','4');
+  s.setAttribute('stroke-linecap','round');
+  s.setAttribute('opacity','0');
+  rs.appendChild(s);sls.push(s);
+}
+
+var cd=document.getElementById('cd'),cg=document.getElementById('cg');
+
+// Cubic ease-in-out: slow → fast → slow
+function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;}
+
+var t0=null,DUR=5500; // 5.5 s total, plays once
+function tick(now){
+  if(!t0) t0=now;
+  var raw=Math.min((now-t0)/DUR,1),e=ease(raw),d=e*tot;
+
+  for(var i=0;i<N;i++){
+    var op=Math.max(0,Math.min(1,(d-i*step)/step));
+    gls[i].setAttribute('opacity',op*0.22);
+    sls[i].setAttribute('opacity',op*0.9);
+  }
+
+  var p=samp(d);
+  cd.setAttribute('cx',p.x);cd.setAttribute('cy',p.y);
+  cg.setAttribute('cx',p.x);cg.setAttribute('cy',p.y);
+
+  if(raw<1) requestAnimationFrame(tick);
+  // No loop — animation plays once only
+}
+requestAnimationFrame(tick);
 </script>
 </body>
 </html>`;
