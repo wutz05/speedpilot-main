@@ -245,9 +245,9 @@ function CarListItem({ item, isSelected, onPress, onImageResolved }: CarListItem
   );
 }
 
-// Self-contained SVG fake-map animation for the onboarding intro screen.
-// No real location — looks like a city grid with a route that follows the streets exactly.
-// Cubic ease-in-out, plays once only.
+// Self-contained SVG fake-map animation — Autobahn view zoomed out.
+// Dense city fabric via SVG pattern, highway diagonal bottom-left → top-right.
+// Smooth RGB color gradient across all 5 speed zones. Cubic easing, plays once.
 const ONBOARDING_MAP_HTML = `<!DOCTYPE html>
 <html>
 <head>
@@ -262,75 +262,107 @@ svg { width:100vw; height:100vh; display:block; }
 <body>
 <svg viewBox="0 0 400 420" preserveAspectRatio="xMidYMid slice">
 <defs>
-  <filter id="fg" x="-80%" y="-80%" width="260%" height="260%">
-    <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b"/>
+  <!-- Fine city-block grid (zoomed-out look: 22px blocks, 5px roads) -->
+  <pattern id="cp" x="0" y="0" width="27" height="27" patternUnits="userSpaceOnUse">
+    <rect width="27" height="27" fill="#0D0D0D"/>
+    <rect x="1" y="1" width="22" height="22" fill="#1A1A1A"/>
+  </pattern>
+  <!-- Glow filter (applied to the whole glow group, one blur pass) -->
+  <filter id="fg" x="-100%" y="-100%" width="300%" height="300%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/>
     <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
   </filter>
 </defs>
 
 <!-- Background -->
 <rect width="400" height="420" fill="#0D0D0D"/>
+<!-- Dense city fabric -->
+<rect width="400" height="420" fill="url(#cp)"/>
 
-<!-- City blocks (roads are the gaps between blocks, main roads drawn on top) -->
-<rect x="0"   y="0"   width="92"  height="74"  fill="#161616"/>
-<rect x="102" y="0"   width="82"  height="74"  fill="#161616"/>
-<rect x="194" y="0"   width="31"  height="74"  fill="#161616"/>
-<rect x="247" y="0"   width="78"  height="74"  fill="#161616"/>
-<rect x="335" y="0"   width="65"  height="74"  fill="#161616"/>
+<!-- Larger district blocks (industrial / commercial zones) -->
+<rect x="0"   y="310" width="110" height="110" fill="#151515" opacity="0.8"/>
+<rect x="270" y="0"   width="130" height="70"  fill="#151515" opacity="0.7"/>
+<rect x="310" y="240" width="90"  height="90"  fill="#151515" opacity="0.7"/>
 
-<rect x="0"   y="84"  width="92"  height="97"  fill="#161616"/>
-<rect x="102" y="84"  width="82"  height="97"  fill="#161616"/>
-<rect x="194" y="84"  width="31"  height="97"  fill="#161616"/>
-<rect x="247" y="84"  width="78"  height="97"  fill="#161616"/>
-<rect x="335" y="84"  width="65"  height="97"  fill="#161616"/>
+<!-- Major city arterials (horizontal + vertical boulevards) -->
+<line x1="0" y1="130" x2="400" y2="130" stroke="#0D0D0D" stroke-width="8"/>
+<line x1="0" y1="320" x2="400" y2="320" stroke="#0D0D0D" stroke-width="6"/>
+<line x1="115" y1="0" x2="115" y2="420" stroke="#0D0D0D" stroke-width="7"/>
+<line x1="305" y1="0" x2="305" y2="420" stroke="#0D0D0D" stroke-width="6"/>
 
-<rect x="0"   y="215" width="92"  height="93"  fill="#161616"/>
-<rect x="102" y="215" width="82"  height="93"  fill="#161616"/>
-<rect x="194" y="215" width="31"  height="93"  fill="#161616"/>
-<rect x="247" y="215" width="78"  height="93"  fill="#161616"/>
-<rect x="335" y="215" width="65"  height="93"  fill="#161616"/>
+<!-- Parallel secondary road (left of highway, ~55px offset) -->
+<!-- Route dir (0.699,-0.715), perp (0.715,0.699). -55px: start≈(0,340) end≈(333,0) -->
+<line x1="0" y1="340" x2="333" y2="0" stroke="#131313" stroke-width="6" stroke-linecap="round"/>
 
-<rect x="0"   y="318" width="92"  height="102" fill="#161616"/>
-<rect x="102" y="318" width="82"  height="102" fill="#161616"/>
-<rect x="194" y="318" width="31"  height="102" fill="#161616"/>
-<rect x="247" y="318" width="78"  height="102" fill="#161616"/>
-<rect x="335" y="318" width="65"  height="102" fill="#161616"/>
+<!-- Cross-connector roads (perpendicular to highway direction) -->
+<!-- At ~1/4 along highway (≈116,300): extend ±35px in perp dir (0.715,0.699) -->
+<line x1="91"  y1="275" x2="141" y2="324" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
+<!-- At ~1/2 along highway (≈202,212) -->
+<line x1="177" y1="187" x2="227" y2="236" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
+<!-- At ~3/4 along highway (≈288,123) -->
+<line x1="263" y1="98"  x2="313" y2="148" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
 
-<!-- Minor street grid lines -->
-<line x1="0" y1="79"  x2="400" y2="79"  stroke="#181818" stroke-width="1.5"/>
-<line x1="0" y1="313" x2="400" y2="313" stroke="#181818" stroke-width="1.5"/>
-<line x1="97"  y1="0" x2="97"  y2="420" stroke="#181818" stroke-width="1.5"/>
-<line x1="189" y1="0" x2="189" y2="420" stroke="#181818" stroke-width="1.5"/>
-<line x1="330" y1="0" x2="330" y2="420" stroke="#181818" stroke-width="1.5"/>
+<!-- ═══ AUTOBAHN ═══ -->
+<!-- Road surface: 30px wide diagonal — (30,388)→(375,35) -->
+<line x1="30" y1="388" x2="375" y2="35" stroke="#1B1B1B" stroke-width="30" stroke-linecap="round"/>
+<!-- Left shoulder (≈−15px perp) -->
+<line x1="19" y1="378" x2="364" y2="25" stroke="#272727" stroke-width="1.5"/>
+<!-- Right shoulder (≈+15px perp) -->
+<line x1="41" y1="398" x2="386" y2="45" stroke="#272727" stroke-width="1.5"/>
+<!-- Left lane dash (≈−5px perp) -->
+<line x1="26" y1="384" x2="371" y2="31" stroke="#212121" stroke-width="0.9" stroke-dasharray="13,9"/>
+<!-- Right lane dash (≈+5px perp) -->
+<line x1="34" y1="392" x2="379" y2="39" stroke="#212121" stroke-width="0.9" stroke-dasharray="13,9"/>
+<!-- Median strip -->
+<line x1="30" y1="388" x2="375" y2="35" stroke="#0F0F0F" stroke-width="3"/>
 
-<!-- Main boulevard (center y=200, height=28) -->
-<rect x="0" y="186" width="400" height="28" fill="#1C1C1C"/>
-<!-- Main vertical road (center x=238, width=24) -->
-<rect x="226" y="0" width="24" height="420" fill="#1C1C1C"/>
+<!-- Exit ramp at ~1/3 point (≈145,270), curves right toward city -->
+<path d="M 152 277 C 172 303 193 330 210 362" stroke="#151515" stroke-width="7" fill="none" stroke-linecap="round"/>
+<!-- On-ramp merging in at ~2/3 point (≈260,153), comes from upper-left -->
+<path d="M 192 96 C 214 113 234 131 252 148" stroke="#151515" stroke-width="7" fill="none" stroke-linecap="round"/>
 
-<!-- Dashed center lines on main roads -->
-<line x1="0" y1="200" x2="400" y2="200" stroke="#252525" stroke-width="1" stroke-dasharray="12,8"/>
-<line x1="238" y1="0" x2="238" y2="420" stroke="#252525" stroke-width="1" stroke-dasharray="12,8"/>
-
-<!-- Route: glow layer (behind) and solid layer (front) -->
-<g id="rg" filter="url(#fg)"/>
-<g id="rs"/>
+<!-- Route glow layer (behind, blurred as group) -->
+<g id="rg" filter="url(#fg)"></g>
+<!-- Route solid layer (front) -->
+<g id="rs"></g>
 
 <!-- Start marker -->
-<circle cx="22" cy="200" r="5" fill="#41BC8B" stroke="white" stroke-width="1.5"/>
+<circle cx="30" cy="388" r="4.5" fill="#41BC8B" stroke="white" stroke-width="1.5"/>
 <!-- Car glow + dot -->
-<circle id="cg" cx="22" cy="200" r="12" fill="white" opacity="0.12" filter="url(#fg)"/>
-<circle id="cd" cx="22" cy="200" r="6.5" fill="white"/>
+<circle id="cg" cx="30" cy="388" r="12" fill="white" opacity="0.1" filter="url(#fg)"/>
+<circle id="cd" cx="30" cy="388" r="6"  fill="white"/>
 </svg>
 
 <script>
-// Route exactly on streets:
-//   → along main boulevard (y=200) from left to intersection
-//   ↓ turn south on vertical road (x=238) to bottom
-var WP=[{x:22,y:200},{x:238,y:200},{x:238,y:415}];
-var SP=[35,158,42]; // km/h: slow start, peak at intersection, slow end
+// Highway diagonal: bottom-left → top-right
+// Speed rises through all 5 color zones: green→yellow→orange→red→purple
+var WP=[{x:30,y:388},{x:375,y:35}];
+var SP=[48,244]; // km/h: slow city entrance → full Autobahn speed
 
-function col(s){return s<=60?'#41BC8B':s<=100?'#F5C542':s<=160?'#FF8C00':'#FF4D4D';}
+// Smooth RGB interpolation between speed-color keyframes
+function lerp(a,b,t){return a+(b-a)*t;}
+function sm(t){return t*t*(3-2*t);} // smoothstep easing for color blend
+function speedColor(s){
+  // [speed_kmh, r, g, b]
+  var k=[
+    [0,   65,188,139],  // #41BC8B  green
+    [80,  245,197,66],  // #F5C542  yellow
+    [130, 255,140,0],   // #FF8C00  orange
+    [175, 255,77, 77],  // #FF4D4D  red
+    [220, 168,85, 247], // #A855F7  purple
+  ];
+  if(s<=0)   return '#41BC8B';
+  if(s>=220) return '#A855F7';
+  for(var i=0;i<k.length-1;i++){
+    if(s<=k[i+1][0]){
+      var t=sm((s-k[i][0])/(k[i+1][0]-k[i][0]));
+      return 'rgb('+Math.round(lerp(k[i][1],k[i+1][1],t))+','
+                   +Math.round(lerp(k[i][2],k[i+1][2],t))+','
+                   +Math.round(lerp(k[i][3],k[i+1][3],t))+')';
+    }
+  }
+  return '#A855F7';
+}
 
 var segs=[],tot=0;
 for(var i=0;i<WP.length-1;i++){
@@ -354,8 +386,8 @@ function samp(d){
   return{x:WP[WP.length-1].x,y:WP[WP.length-1].y,s:SP[SP.length-1]};
 }
 
-// Pre-compute 80 steps along the route
-var N=80,step=tot/N,pts=[];
+// 120 steps → smooth gradient across ~4px segments
+var N=120,step=tot/N,pts=[];
 for(var i=0;i<=N;i++) pts.push(samp(i*step));
 
 var NS='http://www.w3.org/2000/svg';
@@ -363,11 +395,13 @@ var rg=document.getElementById('rg'),rs=document.getElementById('rs');
 var gls=[],sls=[];
 
 for(var i=0;i<N;i++){
+  var c=speedColor(pts[i].s);
+
   var g=document.createElementNS(NS,'line');
   g.setAttribute('x1',pts[i].x);  g.setAttribute('y1',pts[i].y);
   g.setAttribute('x2',pts[i+1].x);g.setAttribute('y2',pts[i+1].y);
-  g.setAttribute('stroke',col(pts[i].s));
-  g.setAttribute('stroke-width','10');
+  g.setAttribute('stroke',c);
+  g.setAttribute('stroke-width','11');
   g.setAttribute('stroke-linecap','round');
   g.setAttribute('opacity','0');
   rg.appendChild(g);gls.push(g);
@@ -375,8 +409,8 @@ for(var i=0;i<N;i++){
   var s=document.createElementNS(NS,'line');
   s.setAttribute('x1',pts[i].x);  s.setAttribute('y1',pts[i].y);
   s.setAttribute('x2',pts[i+1].x);s.setAttribute('y2',pts[i+1].y);
-  s.setAttribute('stroke',col(pts[i].s));
-  s.setAttribute('stroke-width','4');
+  s.setAttribute('stroke',c);
+  s.setAttribute('stroke-width','3.5');
   s.setAttribute('stroke-linecap','round');
   s.setAttribute('opacity','0');
   rs.appendChild(s);sls.push(s);
@@ -384,17 +418,17 @@ for(var i=0;i<N;i++){
 
 var cd=document.getElementById('cd'),cg=document.getElementById('cg');
 
-// Cubic ease-in-out: slow → fast → slow
+// Cubic ease-in-out: animation starts slow, peaks in middle, ends slow
 function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;}
 
-var t0=null,DUR=5500; // 5.5 s total, plays once
+var t0=null,DUR=6000; // 6 s, plays once
 function tick(now){
   if(!t0) t0=now;
   var raw=Math.min((now-t0)/DUR,1),e=ease(raw),d=e*tot;
 
   for(var i=0;i<N;i++){
     var op=Math.max(0,Math.min(1,(d-i*step)/step));
-    gls[i].setAttribute('opacity',op*0.22);
+    gls[i].setAttribute('opacity',op*0.2);
     sls[i].setAttribute('opacity',op*0.9);
   }
 
@@ -403,7 +437,7 @@ function tick(now){
   cg.setAttribute('cx',p.x);cg.setAttribute('cy',p.y);
 
   if(raw<1) requestAnimationFrame(tick);
-  // No loop — animation plays once only
+  // No loop — plays once only
 }
 requestAnimationFrame(tick);
 </script>
