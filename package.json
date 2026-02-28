@@ -5,9 +5,9 @@
   "scripts": {
     "dev": "xcodebuild -workspace ios/SpeedPilot.xcworkspace -scheme SpeedPilot -configuration Debug -destination 'platform=iOS Simulator,id=E4BB6CAD-CD8F-4DA8-8DD0-5543EBC117BD' CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO build && xcrun simctl install E4BB6CAD-CD8F-4DA8-8DD0-5543EBC117BD ~/Library/Developer/Xcode/DerivedData/SpeedPilot-gxttobdhkemkiwemrenwwcbxemue/Build/Products/Debug-iphonesimulator/SpeedPilot.app && xcrun simctl launch E4BB6CAD-CD8F-4DA8-8DD0-5543EBC117BD app.rork.speedpilot-app",
     "metro": "expo start --port 8081",
-    "start": "bunx rork start -p tfjo1zqzjbb6dmz80lnqj --tunnel",
-    "start-web": "bunx rork start -p tfjo1zqzjbb6dmz80lnqj --web --tunnel",
-    "start-web-dev": "DEBUG=expo* bunx rork start -p tfjo1zqzjbb6dmz80lnqj --web --tunnel",
+    "start": "npx rork start -p tfjo1zqzjbb6dmz80lnqj --tunnel",
+    "start-web": "npx rork start -p tfjo1zqzjbb6dmz80lnqj --web --tunnel",
+    "start-web-dev": "DEBUG=expo* npx rork start -p tfjo1zqzjbb6dmz80lnqj --web --tunnel",
     "lint": "expo lint",
     "android": "expo run:android",
     "ios": "expo run:ios"
