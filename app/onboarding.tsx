@@ -290,36 +290,37 @@ svg { width:100vw; height:100vh; display:block; }
 <line x1="115" y1="0" x2="115" y2="420" stroke="#0D0D0D" stroke-width="7"/>
 <line x1="305" y1="0" x2="305" y2="420" stroke="#0D0D0D" stroke-width="6"/>
 
-<!-- Parallel secondary road (S-curve offset ~40px left perp) -->
-<path d="M 1 360 C 251 332 71 32 346 7" stroke="#131313" stroke-width="6" fill="none" stroke-linecap="round"/>
+<!-- Parallel secondary road (gentler S-curve offset ~40px left perp) -->
+<path d="M 1 360 C 131 327 186 40 346 7" stroke="#131313" stroke-width="6" fill="none" stroke-linecap="round"/>
 
-<!-- Cross-connector roads (perpendicular to S-curve at key points) -->
-<!-- At t≈0.25, pt≈(151,325), perp≈(0.821,0.571), ±35px -->
-<line x1="122" y1="305" x2="180" y2="345" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
-<!-- At t≈0.50, pt≈(193,210), perp≈(0.970,0.245), ±35px -->
-<line x1="159" y1="201" x2="227" y2="219" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
-<!-- At t≈0.75, pt≈(240,97), perp≈(0.780,0.625), ±35px -->
-<line x1="213" y1="75"  x2="267" y2="119" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
+<!-- Cross-connector roads (perpendicular to gentler S-curve at key points) -->
+<!-- At t≈0.25, pt≈(116,324), perp≈(0.777,0.629), ±35px -->
+<line x1="89"  y1="302" x2="143" y2="346" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
+<!-- At t≈0.50, pt≈(191,212), perp≈(0.848,0.530), ±35px -->
+<line x1="161" y1="193" x2="221" y2="231" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
+<!-- At t≈0.75, pt≈(272,99), perp≈(0.734,0.679), ±35px -->
+<line x1="246" y1="75"  x2="298" y2="123" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
 
 <!-- ═══ AUTOBAHN S-CURVE ═══ -->
-<!-- Cubic Bezier: P0=(30,388) P1=(280,360) P2=(100,60) P3=(375,35) -->
+<!-- Cubic Bezier: P0=(30,388) P1=(160,355) P2=(215,68) P3=(375,35) -->
+<!-- Gentle S-bend: modest right bow in lower half, modest left bow in upper half -->
 <!-- Road surface: 30px wide -->
-<path d="M 30 388 C 280 360 100 60 375 35" stroke="#1B1B1B" stroke-width="30" fill="none" stroke-linecap="round"/>
-<!-- Left shoulder (offset −9,−8 in perp direction) -->
-<path d="M 21 380 C 271 352 91 52 366 27" stroke="#272727" stroke-width="1.5" fill="none"/>
-<!-- Right shoulder (offset +9,+8 in perp direction) -->
-<path d="M 39 396 C 289 368 109 68 384 43" stroke="#272727" stroke-width="1.5" fill="none"/>
+<path d="M 30 388 C 160 355 215 68 375 35" stroke="#1B1B1B" stroke-width="30" fill="none" stroke-linecap="round"/>
+<!-- Left shoulder (offset −9,−8) -->
+<path d="M 21 380 C 151 347 206 60 366 27" stroke="#272727" stroke-width="1.5" fill="none"/>
+<!-- Right shoulder (offset +9,+8) -->
+<path d="M 39 396 C 169 363 224 76 384 43" stroke="#272727" stroke-width="1.5" fill="none"/>
 <!-- Left lane dash (offset −4,−4) -->
-<path d="M 26 384 C 276 356 96 56 371 31" stroke="#212121" stroke-width="0.9" stroke-dasharray="13,9" fill="none"/>
+<path d="M 26 384 C 156 351 211 64 371 31" stroke="#212121" stroke-width="0.9" stroke-dasharray="13,9" fill="none"/>
 <!-- Right lane dash (offset +4,+4) -->
-<path d="M 34 392 C 284 364 104 64 379 39" stroke="#212121" stroke-width="0.9" stroke-dasharray="13,9" fill="none"/>
+<path d="M 34 392 C 164 359 219 72 379 39" stroke="#212121" stroke-width="0.9" stroke-dasharray="13,9" fill="none"/>
 <!-- Median strip -->
-<path d="M 30 388 C 280 360 100 60 375 35" stroke="#0F0F0F" stroke-width="3" fill="none"/>
+<path d="M 30 388 C 160 355 215 68 375 35" stroke="#0F0F0F" stroke-width="3" fill="none"/>
 
-<!-- Exit ramp at t≈0.35, from (172,282), curves right toward city -->
-<path d="M 172 282 C 195 308 210 335 225 362" stroke="#151515" stroke-width="7" fill="none" stroke-linecap="round"/>
-<!-- On-ramp merging in at t≈0.65, point (216,139), comes from upper-left -->
-<path d="M 170 85 C 190 110 205 124 216 139" stroke="#151515" stroke-width="7" fill="none" stroke-linecap="round"/>
+<!-- Exit ramp at t≈0.33, from (140,290), curves right toward city -->
+<path d="M 140 290 C 165 316 190 340 210 365" stroke="#151515" stroke-width="7" fill="none" stroke-linecap="round"/>
+<!-- On-ramp merging in at t≈0.67, point (244,131), comes from upper-left -->
+<path d="M 200 80 C 220 105 234 118 244 131" stroke="#151515" stroke-width="7" fill="none" stroke-linecap="round"/>
 
 <!-- Route glow layer (behind, blurred as group) -->
 <g id="rg" filter="url(#fg)"></g>
@@ -334,10 +335,10 @@ svg { width:100vw; height:100vh; display:block; }
 </svg>
 
 <script>
-// S-curve Bezier highway: P0=(30,388) P1=(280,360) P2=(100,60) P3=(375,35)
-// First half bows right/east, second half bows left/west — realistic highway S-bend
+// S-curve Bezier highway: P0=(30,388) P1=(160,355) P2=(215,68) P3=(375,35)
+// Gentle S-bend — modest right bow lower half, modest left bow upper half
 // Speed rises through all 5 color zones: green→yellow→orange→red→purple
-var B=[{x:30,y:388},{x:280,y:360},{x:100,y:60},{x:375,y:35}];
+var B=[{x:30,y:388},{x:160,y:355},{x:215,y:68},{x:375,y:35}];
 var SP=[48,244]; // km/h at arc start → arc end
 
 function lerp(a,b,t){return a+(b-a)*t;}
