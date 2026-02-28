@@ -19,7 +19,8 @@
       "usesAppleSignIn": true,
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "SpeedPilot uses your location to track your driving speed, route, and acceleration in real-time.",
-        "NSLocationAlwaysAndWhenInUseUsageDescription": "SpeedPilot uses your location to track your driving speed, route, and acceleration in real-time."
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "SpeedPilot uses your location to track your driving speed, route, and acceleration in real-time.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
