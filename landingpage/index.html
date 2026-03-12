@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpeedPilot – Track Every Drive</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            /* ── Design Tokens (edit these) ── */
+            'bg-primary':   '#000000',
+            'bg-surface':   '#111111',
+            'accent':       '#41BC8B',
+            'accent-dark':  '#2E9A6E',
+            'txt-primary':  '#FFFFFF',
+            'txt-secondary':'#999999',
+            'txt-muted':    '#555555',
+          },
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ── CSS Variables (easy to override) ── */
+    :root {
+      --primary-bg-color:  #000000;
+      --accent-color:      #41BC8B;
+      --font-family:       'Inter', sans-serif;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background-color: var(--primary-bg-color);
+      /* Radial gradient: slightly lighter in the centre */
+      background-image: radial-gradient(
+        ellipse 80% 60% at 50% 0%,
+        #1a1a1a 0%,
+        #000000 70%
+      );
+      min-height: 100vh;
+    }
+
+    /* Subtle green glow behind the CTA area */
+    .glow {
+      background: radial-gradient(
+        ellipse 60% 40% at 50% 50%,
+        rgba(65, 188, 139, 0.12) 0%,
+        transparent 70%
+      );
+    }
+
+    /* iPhone mockup peeking from bottom */
+    .device-wrap {
+      /* Push half the image below the fold */
+      margin-bottom: calc(-1 * (min(85vw, 380px) * 0.38));
+    }
+  </style>
+</head>
+
+<body class="flex flex-col items-center min-h-screen overflow-x-hidden">
+
+  <!-- ───────────────────────────── LOGO ───────────────────────────── -->
+  <header class="w-full flex justify-center pt-10 pb-2 px-6">
+    <img
+      id="brand-logo"
+      src="logo.svg"
+      alt="SpeedPilot"
+      class="w-28 md:w-36 h-auto"
+    />
+  </header>
+
+  <!-- ────────────────────────── HERO + CTA ────────────────────────── -->
+  <main class="flex-1 flex flex-col items-center justify-center text-center px-6 pt-10 pb-0 w-full max-w-xl mx-auto">
+
+    <!-- Headline -->
+    <h1 class="text-5xl md:text-6xl font-black text-txt-primary leading-[1.05] tracking-tight">
+      Track your speed.<br />
+      <span class="text-accent">Every drive.</span>
+    </h1>
+
+    <!-- Sub-headline -->
+    <p class="mt-6 text-base md:text-lg text-txt-secondary font-medium leading-relaxed max-w-xs md:max-w-sm">
+      Speed tracking. Route history. Leaderboards.
+    </p>
+
+    <!-- CTA Button + Legal links -->
+    <div class="glow mt-10 flex flex-col items-center gap-4 w-full">
+
+      <!-- Download Button -->
+      <a
+        href="#"
+        class="inline-flex items-center gap-3 px-8 py-4 rounded-full font-semibold text-base md:text-lg
+               bg-txt-primary text-bg-primary
+               transition-all duration-200 ease-out
+               hover:bg-accent hover:text-bg-primary hover:scale-[1.03] active:scale-[0.97]
+               shadow-lg shadow-black/40"
+      >
+        <!-- Apple logo SVG -->
+        <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 814 1000" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+          <path d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76 0-103.7 40.8-165.9 40.8s-105-57.8-155.5-127.4C46 790.7 0 663 0 541.8c0-207.5 135.4-317.3 269-317.3 70.1 0 128.4 46.4 172.5 46.4 42.8 0 109.6-49 189.6-49 30.4 0 108.2 2.6 168.6 71.5zm-136.7-174.7c32.4-38.4 55.4-91.7 55.4-145 0-7.5-.6-15.1-1.9-21.3-52.5 2-115 35.2-152.7 78.4C519.2 115 491 169.7 491 224.4c0 6.5 1.3 13 1.9 14.9 3.2.6 8.4 1.3 13.6 1.3 47.4 0 106.6-31.7 145-73.4z"/>
+        </svg>
+        Download on the App Store
+      </a>
+
+      <!-- Legal links -->
+      <div class="flex gap-6 text-xs text-txt-muted">
+        <a href="#" class="hover:text-txt-secondary transition-colors duration-150">Terms of Service</a>
+        <a href="#" class="hover:text-txt-secondary transition-colors duration-150">Privacy Policy</a>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ─────────────────────── DEVICE MOCKUP ─────────────────────────── -->
+  <div class="w-full flex justify-center mt-12 px-4">
+    <div class="device-wrap">
+      <img
+        id="app-screenshot"
+        src="Device 13PM.svg"
+        alt="SpeedPilot app preview"
+        class="w-[82vw] max-w-[360px] md:max-w-[400px] h-auto drop-shadow-2xl"
+        style="filter: drop-shadow(0 32px 64px rgba(65,188,139,0.15)) drop-shadow(0 8px 24px rgba(0,0,0,0.8));"
+      />
+    </div>
+  </div>
+
+</body>
+</html>
