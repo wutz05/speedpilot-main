@@ -15,9 +15,9 @@ import * as Haptics from 'expo-haptics';
 import { useQuery } from '@tanstack/react-query';
 import { Trophy, Zap, Timer, Users, MapPin, Globe, Link } from 'lucide-react-native';
 import Colors from '@/constants/colors';
-import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { useFriends } from '@/contexts/FriendsContext';
+import { supabase } from '@/lib/supabase';
 import { LeaderboardEntry, LeaderboardType, LeaderboardScope, User } from '@/types';
 
 const categoryTabs: { key: LeaderboardType; label: string; icon: React.ReactNode }[] = [
@@ -57,46 +57,112 @@ export default function LeaderboardScreen() {
   const [activeScope, setActiveScope] = useState<LeaderboardScope>('country');
 
   const leaderboardQuery = useQuery({
-    queryKey: ['leaderboard', activeCategory, activeScope, friendIds],
-    queryFn: async () => {
-      const scopeCountry = activeScope === 'country' ? (profile?.country || null) : null;
+    queryKey: [
+      'leaderboard',
+      activeCategory,
+      activeScope,
+      // Re-fetch when scope-relevant data changes
+      activeScope === 'friends' ? friendIds.join(',') : null,
+      activeScope === 'country' ? profile?.country : null,
+      activeScope === 'local' ? profile?.city : null,
+    ],
+    queryFn: async (): Promise<LeaderboardEntry[]> => {
+      try {
+        const column =
+          activeCategory === 'maxSpeed' ? 'max_speed' :
+          activeCategory === 'best0to100' ? 'acceleration_0_100' : 'acceleration_100_200';
+        const ascending = activeCategory !== 'maxSpeed';
 
-      let functionName: string;
-      switch (activeCategory) {
-        case 'maxSpeed':
-          functionName = 'get_leaderboard_max_speed';
-          break;
-        case 'best0to100':
-          functionName = 'get_leaderboard_0_100';
-          break;
-        case 'best100to200':
-          functionName = 'get_leaderboard_100_200';
-          break;
-      }
+        // ── Resolve the set of user IDs for the chosen scope ──────────────
+        let scopedUserIds: string[] | null = null; // null = no filter (global/country)
 
-      // For friends scope: fetch globally and filter client-side
-      const { data, error } = await supabase.rpc(functionName, {
-        scope_country: activeScope === 'friends' ? null : scopeCountry,
-      });
+        if (activeScope === 'friends') {
+          if (!user?.id) return [];
+          // Include the current user + all friends
+          scopedUserIds = [user.id, ...friendIds];
+        } else if (activeScope === 'country') {
+          if (!profile?.country) return [];
+          const { data: countryProfiles } = await supabase
+            .from('profiles')
+            .select('id')
+            .eq('country', profile.country);
+          scopedUserIds = (countryProfiles ?? []).map((p) => p.id);
+          if (scopedUserIds.length === 0) return [];
+        } else if (activeScope === 'local') {
+          if (!profile?.city) return [];
+          const { data: localProfiles } = await supabase
+            .from('profiles')
+            .select('id')
+            .eq('city', profile.city);
+          scopedUserIds = (localProfiles ?? []).map((p) => p.id);
+          if (scopedUserIds.length === 0) return [];
+        }
 
-      if (error) {
-        console.log('[Leaderboard] Query error:', error);
+        // ── Fetch trips, optionally filtered to scoped user IDs ───────────
+        let tripsQuery = supabase
+          .from('trips')
+          .select('user_id, max_speed, acceleration_0_100, acceleration_100_200')
+          .not(column, 'is', null)
+          .order(column, { ascending })
+          .limit(200);
+
+        if (scopedUserIds !== null) {
+          tripsQuery = tripsQuery.in('user_id', scopedUserIds);
+        }
+
+        const { data: tripsData, error } = await tripsQuery;
+        if (error || !tripsData) return [];
+
+        // ── Keep only each user's personal best ───────────────────────────
+        const bestPerUser: Record<string, number> = {};
+        for (const trip of tripsData) {
+          const val = trip[column as keyof typeof trip] as number;
+          if (val == null) continue;
+          const prev = bestPerUser[trip.user_id];
+          if (prev === undefined) {
+            bestPerUser[trip.user_id] = val;
+          } else {
+            bestPerUser[trip.user_id] = ascending ? Math.min(prev, val) : Math.max(prev, val);
+          }
+        }
+
+        const sorted = Object.entries(bestPerUser)
+          .sort(([, a], [, b]) => ascending ? a - b : b - a);
+        const userIds = sorted.map(([uid]) => uid);
+        if (userIds.length === 0) return [];
+
+        // ── Fetch profiles for display ────────────────────────────────────
+        const { data: profileRows } = await supabase
+          .from('profiles')
+          .select('id, username, avatar_url')
+          .in('id', userIds);
+
+        const profileMap: Record<string, { username: string; avatar_url: string | null }> = {};
+        for (const p of profileRows ?? []) profileMap[p.id] = p;
+
+        return sorted.map(([uid, value], i) => ({
+          rank: i + 1,
+          user: {
+            id: uid,
+            username: profileMap[uid]?.username ?? 'Unknown',
+            avatar: profileMap[uid]?.avatar_url ??
+              `https://ui-avatars.com/api/?name=${encodeURIComponent(profileMap[uid]?.username ?? 'U')}&background=41BC8B&color=000&size=100`,
+            totalTrips: 0,
+            avgScore: 0,
+            maxSpeed: 0,
+            totalDistance: 0,
+            joinedAt: Date.now(),
+          } as User,
+          value,
+        }));
+      } catch {
         return [];
       }
-
-      const entries = mapToLeaderboardEntries(data || []);
-
-      if (activeScope === 'friends') {
-        const allowed = new Set([...(friendIds ?? []), user?.id ?? '']);
-        return entries.filter((e) => allowed.has(e.user.id));
-      }
-
-      return entries;
     },
-    staleTime: 30000,
+    staleTime: 30_000,
   });
 
-  const leaderboard = leaderboardQuery.data || [];
+  const leaderboard = leaderboardQuery.data ?? [];
 
   const handleCategoryPress = useCallback((key: LeaderboardType) => {
     if (Platform.OS !== 'web') {
@@ -126,7 +192,6 @@ export default function LeaderboardScreen() {
         url: inviteUrl,
       });
     } catch (e) {
-      console.log('Share cancelled or failed', e);
     }
   }, [user, profile]);
 
@@ -204,7 +269,7 @@ export default function LeaderboardScreen() {
 
   const renderItem = ({ item, index }: { item: LeaderboardEntry; index: number }) => {
     if (index < 3) return null;
-    const isCurrentUser = item.user.id === user?.id;
+    const isCurrentUser = !!user?.id && item.user.id === user.id;
 
     return (
       <View style={[styles.listItem, isCurrentUser && styles.listItemHighlight]}>
@@ -223,30 +288,56 @@ export default function LeaderboardScreen() {
     );
   };
 
-  const renderEmptyState = () => (
-    <View style={styles.emptyContainer}>
-      {leaderboardQuery.isLoading ? (
-        <ActivityIndicator color={Colors.accent} size="large" />
-      ) : (
-        <>
-          <Text style={styles.emptyTitle}>
-            {activeScope === 'friends' ? 'No friends yet' : 'No data available'}
-          </Text>
-          <Text style={styles.emptySubtitle}>
-            {activeScope === 'friends'
-              ? 'Invite friends to compete together!'
-              : 'Be the first to set a record.'}
-          </Text>
-          {activeScope === 'friends' && (
-            <TouchableOpacity style={styles.inviteButton} onPress={handleInviteFriends}>
-              <Link size={16} color="#000" />
-              <Text style={styles.inviteButtonText}>Invite Friends</Text>
-            </TouchableOpacity>
-          )}
-        </>
-      )}
-    </View>
-  );
+  const emptyStateContent = () => {
+    if (activeScope === 'friends') {
+      return {
+        title: 'No friends yet',
+        subtitle: 'Invite friends to compete together!',
+        showInvite: true,
+      };
+    }
+    if (activeScope === 'local' && !profile?.city) {
+      return {
+        title: 'City not set',
+        subtitle: 'Add your city in your profile to see the local leaderboard.',
+        showInvite: false,
+      };
+    }
+    if (activeScope === 'country' && !profile?.country) {
+      return {
+        title: 'Country not set',
+        subtitle: 'Add your country in your profile to see the country leaderboard.',
+        showInvite: false,
+      };
+    }
+    return {
+      title: 'No data yet',
+      subtitle: 'Be the first to set a record.',
+      showInvite: false,
+    };
+  };
+
+  const renderEmptyState = () => {
+    const { title, subtitle, showInvite } = emptyStateContent();
+    return (
+      <View style={styles.emptyContainer}>
+        {leaderboardQuery.isLoading ? (
+          <ActivityIndicator color={Colors.accent} size="large" />
+        ) : (
+          <>
+            <Text style={styles.emptyTitle}>{title}</Text>
+            <Text style={styles.emptySubtitle}>{subtitle}</Text>
+            {showInvite && (
+              <TouchableOpacity style={styles.inviteButton} onPress={handleInviteFriends}>
+                <Link size={16} color="#000" />
+                <Text style={styles.inviteButtonText}>Invite Friends</Text>
+              </TouchableOpacity>
+            )}
+          </>
+        )}
+      </View>
+    );
+  };
 
   return (
     <View style={styles.container}>
